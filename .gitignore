@@ -1,0 +1,5 @@
+.muse-profile/
+node_modules/
+auth.json
+*.bak
+.DS_Store
