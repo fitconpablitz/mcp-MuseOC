@@ -21,6 +21,13 @@ computadora y reporta. Maximo 4 vueltas por tarea.
 
 ## Instalacion
 
+La forma corta: clona este repositorio, abre la carpeta en OpenCode
+y corre el comando `/instalar-muse`. OpenCode te acompana en todo el
+proceso: verifica requisitos, instala, configura y te pide login
+cuando toca. Tu solo apruebas y te logueas.
+
+La forma manual, paso a paso:
+
 1. Clona este repositorio y, dentro de el, el puente Muse-Chat-MCP:
 
    git clone <url-de-este-repo> mcp-MuseOC
