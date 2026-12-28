@@ -39,6 +39,20 @@ if (!existsSync(join(puente2, "muse-server.mjs"))) {
   console.log("Puente duplicado para muse-2, sin sesion.");
 }
 
+// 3b. Parche de login: muse_login abre ventana solo para iniciar
+// sesion aunque la configuracion quede en headless, y regresa a
+// headless al confirmar. Sin esto, cada login obliga a editar
+// MUSE_HEADLESS a mano en opencode.json y reiniciar dos veces.
+// Es idempotente y no escribe nada si el puente es otra version.
+correr(
+  "node " +
+    JSON.stringify(join(repo, "scripts", "apply-login-patch.mjs")) +
+    " " +
+    JSON.stringify(puente) +
+    " " +
+    JSON.stringify(puente2),
+);
+
 // 4. Copiar comandos y agentes a la configuracion global
 mkdirSync(join(configDir, "commands"), { recursive: true });
 mkdirSync(join(configDir, "agents"), { recursive: true });
@@ -68,9 +82,10 @@ console.log("Configuracion MCP fusionada en " + configPath);
 
 console.log("");
 console.log("Instalacion base lista en " + (esWindows ? "Windows" : "macOS") + ".");
-console.log("Falta el login, una vez por cuenta:");
-console.log('1. Deja MUSE_HEADLESS en "0" en la entrada muse de opencode.json.');
-console.log("2. Reinicia OpenCode por completo y llama a muse_login.");
-console.log("3. Inicia sesion en la ventana de Chrome que se abra.");
-console.log('4. Regresa MUSE_HEADLESS a "1" y reinicia OpenCode.');
-console.log("Repite con muse-2 si quieres la segunda cuenta.");
+console.log("Falta el login, una vez por cuenta. La configuracion se");
+console.log('queda en MUSE_HEADLESS="1", no la edites:');
+console.log("1. Reinicia OpenCode por completo y llama a muse_login.");
+console.log("2. Se abre una ventana de Chrome: inicia sesion ahi.");
+console.log("3. Llama a muse_login otra vez. Cierra la ventana, regresa");
+console.log("   a headless y confirma loggedIn=true.");
+console.log("Repite con muse-2_muse_login si quieres la segunda cuenta.");

@@ -54,12 +54,30 @@ La forma manual, paso a paso:
    en tu `~/.config/opencode/opencode.json`, reemplazando TU_USUARIO
    y ajustando la ruta si clonaste en otro lugar.
 
-5. Primer login, una vez por cuenta: deja `MUSE_HEADLESS` en "0",
-   reinicia OpenCode, llama a `muse_login` (y `muse-2_muse_login`
-   para la segunda cuenta) e inicia sesion en la ventana de Chrome
-   que se abra. Despues regresa `MUSE_HEADLESS` a "1" y reinicia
-   OpenCode. La ventana solo se abre para login; todo lo demas va
-   headless.
+5. Aplica el parche de login a ambas copias del puente:
+
+   node scripts/apply-login-patch.mjs Muse-Chat-MCP Muse-Chat-MCP-2
+
+   Sin este parche, `muse_login` en headless espera el inicio de
+   sesion en un Chrome invisible y muere por timeout. El instalador
+   `scripts/setup.mjs` ya lo aplica solo; este paso es para la
+   instalacion manual o para puentes ya instalados. Es idempotente,
+   respalda cada archivo como `*.bak-login-patch` y no escribe nada
+   si el puente instalado es otra version. Con `--check` solo
+   verifica que el parche encaja, sin tocar archivos. La v2 del
+   parche pone timeout y registro de etapa (`[muse-login]` en
+   stderr) en cada paso del login, para que nunca se quede trabado
+   sin decir donde, y actualiza sola una instalacion v1.
+
+6. Login, una vez por cuenta, sin editar la configuracion:
+   `MUSE_HEADLESS` se queda en "1" para siempre. Reinicia OpenCode,
+   llama a `muse_login` (y `muse-2_muse_login` para la segunda
+   cuenta) y se abre una ventana de Chrome solo para iniciar sesion.
+   Cuando termines, llama a `muse_login` otra vez: cierra la ventana,
+   regresa a headless y confirma `loggedIn: true`. El mismo flujo
+   sirve cuando la sesion caduca: nada de cambiar headless a mano.
+   Si `muse_chat` se llama sin sesion, falla en segundos pidiendo
+   este login en vez de esperar 90 s al compositor.
 
 ## Notas
 
@@ -76,5 +94,7 @@ La forma manual, paso a paso:
 ## Creditos
 
 El puente es Muse-Chat-MCP, proyecto comunitario de duclm1x1. Este
-repositorio solo aporta comandos, agentes, configuracion e
-instrucciones de instalacion para macOS y Windows.
+repositorio aporta comandos, agentes, configuracion, instrucciones
+de instalacion para macOS y Windows, y un parche local de login
+(`scripts/apply-login-patch.mjs`) que se aplica sobre tu copia del
+puente sin redistribuirlo.
